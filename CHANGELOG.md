@@ -2,6 +2,10 @@
 
 What this fork adds on top of Aegis Authenticator 3.4.3. The Aegis vault format stays readable.
 
+## 3.5.4-idroot
+
+- Fixed crash when opening “Import from file” (pre-selection of the Aegis importer failed after the IDroot rebrand).
+
 ## 3.5.3-idroot
 
 - Release builds no longer contain the git branch name, so a build from a tag matches a build from master.
