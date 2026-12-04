@@ -35,8 +35,8 @@ android {
         applicationId "${applicationIdName}"
         minSdkVersion 23
         targetSdkVersion 36
-        versionCode 89
-        versionName "3.5.3-idroot"
+        versionCode 90
+        versionName "3.5.4-idroot"
         multiDexEnabled true
         // The hash is fixed at 7 characters for one commit. The branch name is
         // empty here: a release built on master and one built from a detached
