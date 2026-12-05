@@ -1,0 +1,32 @@
+Categories:
+  - Password & 2FA
+  - Security
+License: GPL-3.0-only
+AuthorName: Sebastian Fleckenstein
+WebSite: https://idroot.org
+SourceCode: https://github.com/arcanis2k3/Authenticator
+IssueTracker: https://github.com/arcanis2k3/Authenticator/issues
+Changelog: https://github.com/arcanis2k3/Authenticator/releases
+
+AutoName: IDroot
+
+RepoType: git
+Repo: https://github.com/arcanis2k3/Authenticator.git
+
+Builds:
+  - versionName: 3.5.4-idroot
+    versionCode: 90
+    commit: 28da24798564bb00886e0469d0e1c6f141d5e788
+    subdir: app
+    sudo:
+      - apt-get update
+      - apt-get install -y openjdk-17-jdk-headless
+      - update-alternatives --auto java
+    gradle:
+      - yes
+
+AutoUpdateMode: Version v%v
+UpdateCheckMode: Tags
+UpdateCheckData: app/build.gradle|versionCode\s+(\d+)|.|versionName\s+"([^"]+)"
+CurrentVersion: 3.5.4-idroot
+CurrentVersionCode: 90
