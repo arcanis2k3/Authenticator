@@ -654,4 +654,6 @@
         <item quantity="one">%d item selected</item>
         <item quantity="other">%d items selected</item>
     </plurals>
+    <string name="note_show">Show note</string>
+    <string name="note_hide">Hide note</string>
 </resources>

@@ -9,6 +9,8 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.PersistableBundle;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -41,7 +43,10 @@ import com.google.android.material.textfield.TextInputEditText;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 
 public class NotesActivity extends AegisActivity {
     private NoteAdapter _adapter;
@@ -84,6 +89,12 @@ public class NotesActivity extends AegisActivity {
         _emptyStateView = findViewById(R.id.vEmptyList);
         findViewById(R.id.fab).setOnClickListener(v -> showEditor(null));
         reload();
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        _adapter.hideAll();
     }
 
     @Override
@@ -297,7 +308,33 @@ public class NotesActivity extends AegisActivity {
     }
 
     private class NoteAdapter extends RecyclerView.Adapter<NoteAdapter.Holder> {
+        private static final long AUTO_HIDE_MS = 10_000L;
+        private static final String HIDDEN_BODY = "••••••••••••";
         private final List<VaultNote> _notes = new ArrayList<>();
+        private final Set<UUID> _revealed = new HashSet<>();
+        private final Handler _handler = new Handler(Looper.getMainLooper());
+        private final Runnable _autoHide = this::hideAll;
+
+        void hideAll() {
+            _handler.removeCallbacks(_autoHide);
+            if (!_revealed.isEmpty()) {
+                _revealed.clear();
+                notifyDataSetChanged();
+            }
+        }
+
+        private void toggle(VaultNote note) {
+            UUID id = note.getUUID();
+            if (!_revealed.remove(id)) {
+                _revealed.add(id);
+                _handler.removeCallbacks(_autoHide);
+                _handler.postDelayed(_autoHide, AUTO_HIDE_MS);
+            }
+            if (_revealed.isEmpty()) {
+                _handler.removeCallbacks(_autoHide);
+            }
+            notifyDataSetChanged();
+        }
 
         void setNotes(List<VaultNote> notes) {
             _notes.clear();
@@ -317,7 +354,13 @@ public class NotesActivity extends AegisActivity {
             VaultNote note = _notes.get(position);
             String title = note.getTitle().isEmpty() ? getString(R.string.note_untitled) : note.getTitle();
             holder.title.setText(title);
-            holder.body.setText(note.getBody());
+            boolean shown = _revealed.contains(note.getUUID());
+            holder.body.setText(shown ? note.getBody() : HIDDEN_BODY);
+            holder.toggle.setImageResource(shown
+                    ? R.drawable.ic_outline_visibility_off_24
+                    : R.drawable.ic_outline_visibility_24);
+            holder.toggle.setContentDescription(getString(shown ? R.string.note_hide : R.string.note_show));
+            holder.toggle.setOnClickListener(v -> toggle(note));
             holder.body.setVisibility(note.getBody().isEmpty() ? View.GONE : View.VISIBLE);
             holder.content.setOnClickListener(v -> showEditor(note));
             holder.copy.setOnClickListener(v -> copyNote(note));
@@ -333,6 +376,7 @@ public class NotesActivity extends AegisActivity {
             final TextView title;
             final TextView body;
             final ImageButton copy;
+            final ImageButton toggle;
 
             Holder(@NonNull View itemView) {
                 super(itemView);
@@ -340,6 +384,7 @@ public class NotesActivity extends AegisActivity {
                 title = itemView.findViewById(R.id.text_note_title);
                 body = itemView.findViewById(R.id.text_note_body);
                 copy = itemView.findViewById(R.id.button_copy_note);
+                toggle = itemView.findViewById(R.id.button_toggle_note);
             }
         }
     }
